@@ -1,7 +1,7 @@
 // 상품 목록 페이지
 import { supabase } from "../supabase.js";
 import { renderHeader, escapeHtml } from "../auth.js";
-import { won } from "../format.js";
+import { won, loadError } from "../format.js";
 
 renderHeader();
 
@@ -14,7 +14,7 @@ const { data: products, error } = await supabase
   .order("id");
 
 if (error) {
-  errorBox.textContent = "상품을 불러오지 못했습니다: " + error.message;
+  errorBox.textContent = loadError("상품을", error);
   errorBox.classList.remove("hidden");
   list.innerHTML = "";
 } else if (!products.length) {

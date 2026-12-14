@@ -2,7 +2,7 @@
 import { supabase } from "../supabase.js";
 import { renderHeader, getUser, escapeHtml } from "../auth.js";
 import { TOSS_CLIENT_KEY } from "../config.js";
-import { won } from "../format.js";
+import { won, loadError } from "../format.js";
 
 renderHeader();
 
@@ -21,11 +21,11 @@ const { data: product, error } = productId
 
 if (error || !product) {
   container.innerHTML = "";
-  showError(error ? "상품을 불러오지 못했습니다: " + error.message : "상품을 찾을 수 없습니다.");
+  showError(error ? loadError("상품을", error) : "상품을 찾을 수 없습니다.");
   throw new Error("product not found");
 }
 
-document.title = `${product.name} | GOODS SHOP`;
+document.title = `${product.name} | sikumshop`;
 const user = await getUser();
 const loginUrl = "login.html?next=" + encodeURIComponent(`product.html?id=${product.id}`);
 
@@ -82,7 +82,29 @@ document.getElementById("qty-minus").addEventListener("click", () => setQuantity
 document.getElementById("qty-plus").addEventListener("click", () => setQuantity(quantity() + 1));
 setQuantity(1);
 
-if (user) await setupPayment();
+if (user) await preparePayment();
+
+// 오프라인이거나 토스 결제 스크립트를 못 받았으면 결제 버튼을 막아 둠
+// (토스 스크립트·주문 생성·결제 승인은 모두 인터넷이 필요 — 서비스 워커도 저장하지 않음)
+async function preparePayment() {
+  const payBtn = document.getElementById("pay-btn");
+  if (!navigator.onLine || typeof TossPayments === "undefined") {
+    payBtn.disabled = true;
+    payBtn.textContent = "인터넷 연결 후 결제할 수 있어요";
+    // 다시 연결되면 새로고침해서 토스 스크립트부터 다시 받음
+    window.addEventListener("online", () => location.reload(), { once: true });
+    return;
+  }
+  await setupPayment();
+
+  // 결제 준비가 끝난 뒤 연결이 끊기면 버튼만 잠시 막음
+  const syncOnline = () => {
+    payBtn.disabled = !navigator.onLine;
+    payBtn.textContent = navigator.onLine ? "결제하기" : "인터넷 연결 후 결제할 수 있어요";
+  };
+  window.addEventListener("online", syncOnline);
+  window.addEventListener("offline", syncOnline);
+}
 
 async function setupPayment() {
   const payBtn = document.getElementById("pay-btn");
@@ -141,7 +163,7 @@ async function setupPayment() {
       // 손님이 결제창을 닫은 경우는 에러로 보여주지 않음
       if (err?.code !== "USER_CANCEL") showError("결제를 진행할 수 없습니다: " + (err?.message ?? err));
     } finally {
-      payBtn.disabled = false;
+      payBtn.disabled = !navigator.onLine;
     }
   });
 }

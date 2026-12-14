@@ -2,7 +2,7 @@
 // 관리자 여부는 화면에서도 확인하지만, 진짜 보호는 DB RLS(is_admin())가 담당.
 import { supabase } from "../supabase.js";
 import { renderHeader, requireAdmin, escapeHtml } from "../auth.js";
-import { won, dateTime, statusBadge } from "../format.js";
+import { won, dateTime, statusBadge, loadError } from "../format.js";
 
 renderHeader();
 await requireAdmin();
@@ -21,7 +21,7 @@ async function load() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    errorBox.textContent = "결제 내역을 불러오지 못했습니다: " + error.message;
+    errorBox.textContent = loadError("결제 내역을", error);
     errorBox.classList.remove("hidden");
     tbody.innerHTML = "";
     return;
@@ -47,14 +47,14 @@ function renderTable() {
   }
   tbody.innerHTML = rows.map((o) => `
     <tr>
-      <td>${dateTime(o.created_at)}</td>
-      <td>${escapeHtml(o.user_email)}</td>
-      <td>${escapeHtml(o.product_name)}</td>
-      <td class="num">${o.quantity}</td>
-      <td class="num">${won(o.amount)}</td>
-      <td>${statusBadge(o.status)}</td>
-      <td>${escapeHtml(o.method ?? "-")}</td>
-      <td class="muted" style="font-size:12px">${escapeHtml(o.order_id)}</td>
+      <td data-label="주문일시">${dateTime(o.created_at)}</td>
+      <td data-label="회원 이메일">${escapeHtml(o.user_email)}</td>
+      <td data-label="상품">${escapeHtml(o.product_name)}</td>
+      <td data-label="수량" class="num">${o.quantity}</td>
+      <td data-label="금액" class="num">${won(o.amount)}</td>
+      <td data-label="상태">${statusBadge(o.status)}</td>
+      <td data-label="결제수단">${escapeHtml(o.method ?? "-")}</td>
+      <td data-label="주문번호" class="muted" style="font-size:12px">${escapeHtml(o.order_id)}</td>
     </tr>`).join("");
 }
 

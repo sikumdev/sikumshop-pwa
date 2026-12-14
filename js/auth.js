@@ -37,26 +37,44 @@ export async function logout() {
   location.href = "index.html";
 }
 
+// 메뉴 아이콘 — 모바일 하단 탭바에서만 보임 (데스크톱은 CSS 로 숨김)
+const svg = (paths) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ICONS = {
+  home: svg(`<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>`),
+  orders: svg(`<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>`),
+  admin: svg(`<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>`),
+  login: svg(`<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>`),
+  logout: svg(`<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>`),
+};
+
 // 모든 페이지 상단의 <header id="site-header"> 를 채움
+// 같은 메뉴가 데스크톱에서는 오른쪽 위 메뉴, 모바일(640px 이하)에서는 화면 아래 탭바로 보임
 export async function renderHeader() {
   const header = document.getElementById("site-header");
   if (!header) return;
   const user = await getUser();
 
-  const links = [`<a href="index.html">상품</a>`];
+  const page = location.pathname.split("/").pop() || "index.html";
+  const link = (href, icon, label, { activeOn = [href], extraClass = "" } = {}) => {
+    const active = activeOn.includes(page);
+    return `<a href="${href}" class="nav-item ${extraClass}${active ? " active" : ""}"${page === href ? ` aria-current="page"` : ""}>${ICONS[icon]}<span>${label}</span></a>`;
+  };
+
+  const links = [link("index.html", "home", "상품", { activeOn: ["index.html", "product.html"] })];
   if (user) {
-    links.push(`<a href="my-orders.html">내 결제 내역</a>`);
-    if (isAdmin(user)) links.push(`<a href="admin.html">관리자</a>`);
+    links.push(link("my-orders.html", "orders", "내 결제 내역"));
+    if (isAdmin(user)) links.push(link("admin.html", "admin", "관리자"));
     links.push(`<span class="nav-email">${escapeHtml(user.email)}</span>`);
-    links.push(`<button type="button" class="btn-link" id="logout-btn">로그아웃</button>`);
+    links.push(`<button type="button" class="btn-link nav-item" id="logout-btn">${ICONS.logout}<span>로그아웃</span></button>`);
   } else {
-    links.push(`<a href="login.html" class="btn btn-small">로그인 / 회원가입</a>`);
+    links.push(link("login.html", "login", "로그인 / 회원가입", { extraClass: "btn btn-small" }));
   }
 
   header.innerHTML = `
     <div class="container header-inner">
-      <a href="index.html" class="logo">GOODS<span>SHOP</span></a>
-      <nav class="nav">${links.join("")}</nav>
+      <a href="index.html" class="logo" aria-label="sikumshop 홈">sikum<span>shop</span></a>
+      <nav class="nav" aria-label="주요 메뉴">${links.join("")}</nav>
     </div>`;
 
   document.getElementById("logout-btn")?.addEventListener("click", logout);
