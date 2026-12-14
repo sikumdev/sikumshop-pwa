@@ -5,6 +5,12 @@ AI(Claude Code)와 대화하며 코드를 만드는 **바이브코딩** 방식�
 
 - 사이트: https://sikumdev.github.io/toss-payments-vibe-practice/
 
+> ⚠️ **이 사이트가 동작하지 않을 수 있어요**
+> 위 사이트는 작성자의 Supabase 무료 프로젝트에 연결되어 있어서, 프로젝트가 일시정지(한동안 미사용 시 자동)되거나 삭제되면 상품이 뜨지 않고 로그인·결제도 되지 않아요.
+> 직접 실습하려면 **본인 Supabase 프로젝트와 토스페이먼츠 테스트 키를 발급받아** `js/config.js` 와 Supabase Secrets 에 넣어야 해요 → [3. 처음부터 새로 만들 때](#3-처음부터-새로-만들-때-새-supabase-프로젝트) 참고.
+>
+> 참고: Supabase **액세스 토큰(`sbp_…`)을 삭제해도 사이트는 멈추지 않아요.** 토큰은 CLI로 프로젝트를 관리(DB 반영·함수 배포)할 때만 쓰는 열쇠이고, 사이트는 `js/config.js` 의 공개 키로 동작해요.
+
 | 구성 | 사용 기술 |
 |---|---|
 | 화면 | HTML / CSS / JavaScript (빌드 없음) → GitHub Pages |
