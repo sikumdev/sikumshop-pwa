@@ -2,7 +2,7 @@
 // sikumshop 서비스 워커 — 오프라인 캐시
 //   브라우저와 네트워크 사이에서 요청을 받아, 한 번 받아 둔 사본(캐시)으로도 응답할 수 있게 해 준다.
 //
-//   ※ 이 파일이나 precache 목록을 바꿨다면 CACHE_VERSION 을 올려 주세요 (v2 → v3).
+//   ※ 이 파일이나 precache 목록을 바꿨다면 CACHE_VERSION 을 올려 주세요 (v3 → v4).
 //     그래야 사용자 기기에 남아 있는 옛 캐시가 지워지고 새 파일로 바뀝니다.
 //
 //   요청별 전략
@@ -19,7 +19,7 @@
 //   │ 상품 이미지                     │ 캐시 우선 (최대 30장, 없으면 회색 자리 표시)        │
 //   └──────────────────────────────┴──────────────────────────────────────────────┘
 // =====================================================================
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC = `sikumshop-static-${CACHE_VERSION}`;   // 사이트 css/js/아이콘
 const PAGES = `sikumshop-pages-${CACHE_VERSION}`;     // 페이지(HTML) — offline.html 이 이 이름으로 찾음
 const RUNTIME = `sikumshop-runtime-${CACHE_VERSION}`; // supabase-js 라이브러리, 공개 상품 정보

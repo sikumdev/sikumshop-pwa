@@ -1,5 +1,5 @@
 // 내 결제 내역 페이지
-import { supabase } from "../supabase.js";
+import { supabase, offlineResult } from "../supabase.js";
 import { renderHeader, requireLogin, escapeHtml } from "../auth.js";
 import { won, dateTime, statusBadge, isTestReceipt, loadError } from "../format.js";
 
@@ -10,11 +10,14 @@ const tbody = document.getElementById("orders");
 const errorBox = document.getElementById("error");
 
 // RLS 가 본인 주문만 돌려주지만, 관리자 계정일 때를 위해 user_id 로도 한 번 더 거름
-const { data: orders, error } = await supabase
-  .from("orders")
-  .select("*")
-  .eq("user_id", user.id)
-  .order("created_at", { ascending: false });
+// 결제 내역은 개인 정보라 저장하지 않음 → 오프라인이면 바로 안내
+const { data: orders, error } = navigator.onLine
+  ? await supabase
+    .from("orders")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+  : offlineResult();
 
 if (error) {
   errorBox.textContent = loadError("결제 내역을", error);

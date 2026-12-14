@@ -1,5 +1,5 @@
 // 상품 목록 페이지
-import { supabase } from "../supabase.js";
+import { publicSupabase } from "../supabase.js";
 import { renderHeader, escapeHtml } from "../auth.js";
 import { won, loadError } from "../format.js";
 
@@ -8,7 +8,7 @@ renderHeader();
 const list = document.getElementById("products");
 const errorBox = document.getElementById("error");
 
-const { data: products, error } = await supabase
+const { data: products, error } = await publicSupabase
   .from("products")
   .select("id, name, price, image_url")
   .order("id");

@@ -1,10 +1,26 @@
 // 로그인 상태 확인, 페이지 접근 제한, 상단 메뉴 표시
-import { supabase } from "./supabase.js";
+import { supabase, isAuthRetryableFetchError } from "./supabase.js";
 import { ADMIN_EMAIL } from "./config.js";
 
 export async function getUser() {
-  const { data } = await supabase.auth.getSession();
-  return data.session?.user ?? null;
+  // 오프라인: 기기에 저장된 로그인 기록으로 바로 판단 (로그인 연장 재시도 30초를 기다리지 않음)
+  if (!navigator.onLine) return savedUser();
+  const { data, error } = await supabase.auth.getSession();
+  if (data.session) return data.session.user;
+  // 온라인으로 표시되지만 실제로는 연결이 안 돼 로그인 유효 시간(약 1시간) 연장에 실패한 경우:
+  // supabase-js 는 기기에 저장된 로그인 기록을 지우지 않고 남겨 두므로, 그 기록으로 "로그인한 화면"을 보여줌.
+  // (로그인 화면으로 보내면 오프라인 안내 페이지만 뜸) 연결되면 supabase-js 가 자동으로 연장함.
+  // 화면 표시용일 뿐 — 주문 같은 데이터는 서버가 로그인을 다시 확인해야만 받을 수 있음 (RLS)
+  if (isAuthRetryableFetchError(error)) return savedUser();
+  return null;
+}
+
+function savedUser() {
+  try {
+    return JSON.parse(localStorage.getItem(supabase.auth.storageKey))?.user ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function isAdmin(user) {

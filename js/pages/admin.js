@@ -1,6 +1,6 @@
 // 관리자 페이지 — 모든 회원의 결제 내역
 // 관리자 여부는 화면에서도 확인하지만, 진짜 보호는 DB RLS(is_admin())가 담당.
-import { supabase } from "../supabase.js";
+import { supabase, offlineResult } from "../supabase.js";
 import { renderHeader, requireAdmin, escapeHtml } from "../auth.js";
 import { won, dateTime, statusBadge, loadError } from "../format.js";
 
@@ -15,10 +15,12 @@ let orders = [];
 
 async function load() {
   tbody.innerHTML = `<tr><td colspan="8" class="empty">불러오는 중…</td></tr>`;
-  const { data, error } = await supabase
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const { data, error } = navigator.onLine
+    ? await supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+    : offlineResult();
 
   if (error) {
     errorBox.textContent = loadError("결제 내역을", error);

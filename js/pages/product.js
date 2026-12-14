@@ -1,5 +1,5 @@
 // 상품 상세 + 토스 결제위젯 페이지
-import { supabase } from "../supabase.js";
+import { supabase, publicSupabase } from "../supabase.js";
 import { renderHeader, getUser, escapeHtml } from "../auth.js";
 import { TOSS_CLIENT_KEY } from "../config.js";
 import { won, loadError } from "../format.js";
@@ -16,7 +16,7 @@ function showError(text) {
 
 const productId = Number(new URLSearchParams(location.search).get("id"));
 const { data: product, error } = productId
-  ? await supabase.from("products").select("*").eq("id", productId).maybeSingle()
+  ? await publicSupabase.from("products").select("*").eq("id", productId).maybeSingle()
   : { data: null, error: null };
 
 if (error || !product) {
