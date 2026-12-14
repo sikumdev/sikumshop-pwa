@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>결제 실패 | GOODS SHOP</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="container">
+    <div class="result card">
+      <div class="icon">⚠️</div>
+      <h1>결제에 실패했어요</h1>
+      <p class="muted" id="fail-message">결제가 완료되지 않았습니다.</p>
+      <dl>
+        <dt>에러 코드</dt><dd id="fail-code">-</dd>
+        <dt>주문번호</dt><dd id="fail-order">-</dd>
+      </dl>
+      <div class="actions">
+        <a href="index.html" class="btn btn-ghost">쇼핑 계속하기</a>
+        <a href="my-orders.html" class="btn">내 결제 내역</a>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="js/pages/fail.js"></script>
+</body>
+</html>

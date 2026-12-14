@@ -1,0 +1,31 @@
+// 상품 목록 페이지
+import { supabase } from "../supabase.js";
+import { renderHeader, escapeHtml } from "../auth.js";
+import { won } from "../format.js";
+
+renderHeader();
+
+const list = document.getElementById("products");
+const errorBox = document.getElementById("error");
+
+const { data: products, error } = await supabase
+  .from("products")
+  .select("id, name, price, image_url")
+  .order("id");
+
+if (error) {
+  errorBox.textContent = "상품을 불러오지 못했습니다: " + error.message;
+  errorBox.classList.remove("hidden");
+  list.innerHTML = "";
+} else if (!products.length) {
+  list.innerHTML = `<p class="muted">등록된 상품이 없습니다.</p>`;
+} else {
+  list.innerHTML = products.map((p) => `
+    <a class="product-card" href="product.html?id=${p.id}">
+      <img src="${escapeHtml(p.image_url ?? "")}" alt="${escapeHtml(p.name)}" loading="lazy" />
+      <div class="info">
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="price">${won(p.price)}</div>
+      </div>
+    </a>`).join("");
+}

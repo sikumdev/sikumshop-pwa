@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>내 결제 내역 | GOODS SHOP</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="container">
+    <h1>내 결제 내역</h1>
+    <div id="error" class="alert alert-error hidden"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>주문일시</th><th>상품</th><th class="num">수량</th><th class="num">금액</th><th>상태</th><th>결제수단</th><th>영수증</th></tr>
+        </thead>
+        <tbody id="orders"><tr><td colspan="7" class="empty">불러오는 중…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+  <script type="module" src="js/pages/my-orders.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+supabase/.temp/
+.env
+CLAUDE.local.md
+.claude/settings.local.json
+
+# 작업용 문서 — 로컬에만 두고 GitHub 에는 README.md 만 올림
+*.md
+!/README.md

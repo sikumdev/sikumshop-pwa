@@ -1,0 +1,64 @@
+// 관리자 페이지 — 모든 회원의 결제 내역
+// 관리자 여부는 화면에서도 확인하지만, 진짜 보호는 DB RLS(is_admin())가 담당.
+import { supabase } from "../supabase.js";
+import { renderHeader, requireAdmin, escapeHtml } from "../auth.js";
+import { won, dateTime, statusBadge } from "../format.js";
+
+renderHeader();
+await requireAdmin();
+
+const tbody = document.getElementById("orders");
+const errorBox = document.getElementById("error");
+const filter = document.getElementById("status-filter");
+
+let orders = [];
+
+async function load() {
+  tbody.innerHTML = `<tr><td colspan="8" class="empty">불러오는 중…</td></tr>`;
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    errorBox.textContent = "결제 내역을 불러오지 못했습니다: " + error.message;
+    errorBox.classList.remove("hidden");
+    tbody.innerHTML = "";
+    return;
+  }
+  errorBox.classList.add("hidden");
+  orders = data;
+  renderStats();
+  renderTable();
+}
+
+function renderStats() {
+  const paid = orders.filter((o) => o.status === "paid");
+  document.getElementById("stat-total").textContent = won(paid.reduce((sum, o) => sum + o.amount, 0));
+  document.getElementById("stat-paid").textContent = paid.length + "건";
+  document.getElementById("stat-users").textContent = new Set(paid.map((o) => o.user_id)).size + "명";
+}
+
+function renderTable() {
+  const rows = filter.value === "all" ? orders : orders.filter((o) => o.status === filter.value);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">해당하는 결제 내역이 없습니다.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map((o) => `
+    <tr>
+      <td>${dateTime(o.created_at)}</td>
+      <td>${escapeHtml(o.user_email)}</td>
+      <td>${escapeHtml(o.product_name)}</td>
+      <td class="num">${o.quantity}</td>
+      <td class="num">${won(o.amount)}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td>${escapeHtml(o.method ?? "-")}</td>
+      <td class="muted" style="font-size:12px">${escapeHtml(o.order_id)}</td>
+    </tr>`).join("");
+}
+
+filter.addEventListener("change", renderTable);
+document.getElementById("refresh-btn").addEventListener("click", load);
+
+load();
